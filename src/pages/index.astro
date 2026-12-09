@@ -1,0 +1,182 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getProjects } from '../lib/projects';
+import { site } from '../site.config';
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.tier === 'featured');
+const standard = projects.filter((p) => p.data.tier === 'standard');
+const brief = projects.filter((p) => p.data.tier === 'brief');
+const indexOf = (id: string) => projects.findIndex((p) => p.id === id);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<Base>
+  <section class="hero container">
+    <p class="label">{site.role}</p>
+    <h1>{site.name}</h1>
+    <p class="intro">{site.intro}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#projects">View projects</a>
+      {site.resume && <a class="btn" href={`${base}${site.resume}`}>Résumé</a>}
+    </div>
+  </section>
+
+  <section id="projects" class="section container">
+    <div class="section-head">
+      <h2>Projects</h2>
+      <span class="label">{projects.length} entries</span>
+    </div>
+
+    {
+      featured.length > 0 && (
+        <div class="grid grid--featured">
+          {featured.map((p) => (
+            <ProjectCard project={p} index={indexOf(p.id)} />
+          ))}
+        </div>
+      )
+    }
+
+    {
+      standard.length > 0 && (
+        <div class="grid grid--standard">
+          {standard.map((p) => (
+            <ProjectCard project={p} index={indexOf(p.id)} />
+          ))}
+        </div>
+      )
+    }
+
+    {
+      brief.length > 0 && (
+        <>
+          <p class="label sub">Other work</p>
+          <div class="grid grid--brief">
+            {brief.map((p) => (
+              <ProjectCard project={p} index={indexOf(p.id)} />
+            ))}
+          </div>
+        </>
+      )
+    }
+  </section>
+
+  <section id="about" class="section container">
+    <div class="section-head">
+      <h2>About</h2>
+    </div>
+    <div class="two-col">
+      <p class="lead">Placeholder. A short paragraph about your background, education and the engineering you want to do.</p>
+      <div class="facts">
+        <div>
+          <span class="label">Education</span>
+          <p>Placeholder</p>
+        </div>
+        <div>
+          <span class="label">Experience</span>
+          <p>Placeholder</p>
+        </div>
+        <div>
+          <span class="label">Tools</span>
+          <p>Placeholder</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section container">
+    <div class="section-head">
+      <h2>Contact</h2>
+    </div>
+    <div class="contact">
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      {site.github && <a href={site.github}>GitHub</a>}
+      {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
+      {site.resume && <a href={`${base}${site.resume}`}>Résumé (PDF)</a>}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(80px, 14vw, 160px) clamp(64px, 10vw, 112px);
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 7vw, 4.25rem);
+    margin: 16px 0 20px;
+  }
+  .intro {
+    max-width: 56ch;
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    color: var(--text-muted);
+  }
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .grid {
+    display: grid;
+    gap: 20px;
+  }
+  .grid + .grid {
+    margin-top: 20px;
+  }
+  .grid--featured {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  }
+  .grid--standard {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .grid--brief {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  }
+  .sub {
+    margin: 56px 0 16px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 48px;
+  }
+  .lead {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 56ch;
+  }
+  .facts {
+    display: grid;
+    gap: 20px;
+  }
+  .facts p {
+    margin-top: 4px;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    font-size: 1.1rem;
+  }
+  .contact a {
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 2px;
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .contact a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  @media (max-width: 720px) {
+    .two-col {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+</style>

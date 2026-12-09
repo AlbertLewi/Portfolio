@@ -1,0 +1,156 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const { title, summary, tags, cover, coverAlt, tier, status, date } = project.data;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const href = `${base}projects/${project.id}/`;
+const num = String(index + 1).padStart(2, '0');
+const statusLabel = status === 'in-progress' ? 'In progress' : status === 'planned' ? 'Planned' : null;
+---
+
+<a href={href} class:list={['card', `card--${tier}`]}>
+  {
+    tier !== 'brief' && (
+      <div class="media">
+        {cover ? (
+          <Image src={cover} alt={coverAlt ?? title} widths={[480, 800, 1200]} sizes="(max-width: 720px) 100vw, 50vw" />
+        ) : (
+          <div class="placeholder" aria-hidden="true">
+            <span>{num}</span>
+          </div>
+        )}
+      </div>
+    )
+  }
+  <div class="body">
+    <div class="meta">
+      <span class="label">{num}{date && ` · ${date}`}</span>
+      {statusLabel && <span class="status">{statusLabel}</span>}
+    </div>
+    <h3>{title}</h3>
+    <p class="summary">{summary}</p>
+    {
+      tags.length > 0 && (
+        <div class="tags">
+          {tags.map((t) => (
+            <span class="tag">{t}</span>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</a>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition:
+      border-color 0.25s var(--ease),
+      transform 0.25s var(--ease);
+  }
+  .card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+  .card:hover h3 {
+    color: var(--accent);
+  }
+
+  .media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s var(--ease);
+  }
+  .card:hover .media :global(img) {
+    transform: scale(1.02);
+  }
+
+  /* Drafting-grid placeholder shown until a cover image is added */
+  .placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background-color: var(--surface-2);
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: center;
+  }
+  .placeholder span {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-faint);
+    background: var(--surface-2);
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px 22px 22px;
+    flex: 1;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .status {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+  h3 {
+    font-size: 1.1rem;
+    transition: color 0.2s var(--ease);
+  }
+  .card--featured h3 {
+    font-size: clamp(1.2rem, 2vw, 1.45rem);
+  }
+  .summary {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+
+  .card--brief .body {
+    padding: 18px 20px;
+  }
+  .card--brief h3 {
+    font-size: 1rem;
+  }
+</style>

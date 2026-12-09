@@ -1,0 +1,26 @@
+---
+import { site } from '../site.config';
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="container inner">
+    <span>© {year} {site.name}</span>
+    <span class="label">Built with Astro</span>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--border);
+    padding-block: 28px;
+    font-size: 0.85rem;
+    color: var(--text-faint);
+  }
+  .inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+</style>

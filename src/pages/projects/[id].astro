@@ -1,0 +1,128 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { title, summary, tags, cover, coverAlt, date, status, links } = project.data;
+const { Content } = await render(project);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const resolve = (url?: string) => (!url ? undefined : /^https?:\/\//.test(url) ? url : `${base}${url.replace(/^\//, '')}`);
+
+const linkList = [
+  { label: 'GitHub', href: links.github },
+  { label: 'Report (PDF)', href: resolve(links.report) },
+  { label: 'Video', href: resolve(links.video) },
+].filter((l) => l.href);
+const statusLabel = status === 'in-progress' ? 'In progress' : status === 'planned' ? 'Planned' : null;
+---
+
+<Base title={title} description={summary}>
+  <article class="container">
+    <a href={`${base}#projects`} class="back label">← All projects</a>
+
+    <header class="head">
+      <div class="meta">
+        {date && <span class="label">{date}</span>}
+        {statusLabel && <span class="status">{statusLabel}</span>}
+      </div>
+      <h1>{title}</h1>
+      <p class="summary">{summary}</p>
+      {
+        tags.length > 0 && (
+          <div class="tags">
+            {tags.map((t) => (
+              <span class="tag">{t}</span>
+            ))}
+          </div>
+        )
+      }
+      {
+        linkList.length > 0 && (
+          <div class="links">
+            {linkList.map((l) => (
+              <a class="btn" href={l.href}>
+                {l.label} ↗
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      cover && (
+        <figure class="cover">
+          <Image src={cover} alt={coverAlt ?? title} widths={[800, 1200, 1800]} sizes="(max-width: 1120px) 100vw, 1120px" />
+        </figure>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  article {
+    padding-block: 40px 112px;
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 48px;
+    transition: color 0.2s var(--ease);
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  .head {
+    max-width: 760px;
+    margin-bottom: 48px;
+  }
+  .meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .status {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 12px 0 16px;
+  }
+  .summary {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .cover {
+    margin: 0 0 56px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+</style>
