@@ -56,4 +56,17 @@ public/                   ← files served as-is (résumé PDF, reports, videos)
 3. Write the page body in Markdown below the front matter. Images in the body:
    `![Caption](../../assets/projects/parachute-cfd/plot.png)`
 
+### Captions, CAD renders and videos
+
+- **Image with caption:** add the caption in quotes after the path:
+  `![Alt text](../../assets/projects/my-project/photo.jpg "Caption shown under the image")`
+- **CAD render or drawing as the cover** (shown whole, not cropped):
+  `coverFit: contain` and `coverBg: "#ffffff"` in the front matter.
+- **Looping video** (plays silently on a loop, like a GIF): put the `.mp4` in
+  `public/videos/` and add this line to the write-up:
+  `<video src="/videos/my-demo.mp4"></video>`
+  Use `<video src="/videos/my-demo.mp4" controls></video>` for a normal player with sound.
+  Phone videos are often HEVC, which some browsers can't play. Convert them to
+  H.264 MP4 first (e.g. with HandBrake) and keep them short and under ~10 MB.
+
 The site rebuilds and redeploys automatically when changes reach `main`.

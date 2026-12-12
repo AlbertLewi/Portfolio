@@ -147,8 +147,12 @@ p {
 
 /* Long-form project write-ups */
 .prose {
-  max-width: 68ch;
   color: var(--text-muted);
+}
+
+/* Text stays at a readable width; images, videos and tables use the full width */
+.prose > :not(figure, video, table, p:has(> img:only-child), p:has(> video)) {
+  max-width: 68ch;
 }
 
 .prose h2 {
@@ -223,4 +227,21 @@ p {
     transition: none !important;
     animation: none !important;
   }
+}
+
+.prose figure {
+  margin: 2em 0;
+}
+.prose figure img,
+.prose figure video {
+  margin: 0;
+}
+.prose figcaption {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--text-faint);
+}
+.prose video {
+  width: 100%;
+  background: #000;
 }
