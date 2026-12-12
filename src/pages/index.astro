@@ -5,9 +5,12 @@ import { getProjects } from '../lib/projects';
 import { site } from '../site.config';
 
 const projects = await getProjects();
-const featured = projects.filter((p) => p.data.tier === 'featured');
-const standard = projects.filter((p) => p.data.tier === 'standard');
-const brief = projects.filter((p) => p.data.tier === 'brief');
+// Projects with status "planned" go in the Coming soon section instead of the main grids.
+const current = projects.filter((p) => p.data.status !== 'planned');
+const upcoming = projects.filter((p) => p.data.status === 'planned');
+const featured = current.filter((p) => p.data.tier === 'featured');
+const standard = current.filter((p) => p.data.tier === 'standard');
+const brief = current.filter((p) => p.data.tier === 'brief');
 const indexOf = (id: string) => projects.findIndex((p) => p.id === id);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
@@ -26,7 +29,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <section id="projects" class="section container">
     <div class="section-head">
       <h2>Projects</h2>
-      <span class="label">{projects.length} entries</span>
+      <span class="label">{current.length} entries</span>
     </div>
 
     {
@@ -62,6 +65,22 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       )
     }
   </section>
+
+  {
+    upcoming.length > 0 && (
+      <section id="upcoming" class="section container">
+        <div class="section-head">
+          <h2>Coming soon</h2>
+          <span class="label">In development</span>
+        </div>
+        <div class="grid grid--brief">
+          {upcoming.map((p) => (
+            <ProjectCard project={p} index={indexOf(p.id)} />
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   <section id="about" class="section container">
     <div class="section-head">

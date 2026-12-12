@@ -20,7 +20,7 @@ const linkList = [
   { label: 'Report (PDF)', href: resolve(links.report) },
   { label: 'Video', href: resolve(links.video) },
 ].filter((l) => l.href);
-const statusLabel = status === 'in-progress' ? 'In progress' : status === 'planned' ? 'Planned' : null;
+const statusLabel = status === 'in-progress' ? 'In progress' : status === 'planned' ? 'Coming soon' : null;
 ---
 
 <Base title={title} description={summary}>
