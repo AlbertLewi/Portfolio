@@ -10,7 +10,7 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { title, summary, tags, cover, coverAlt, date, status, links } = project.data;
+const { title, summary, tags, cover, coverAlt, coverFit, coverBg, date, status, links } = project.data;
 const { Content } = await render(project);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const resolve = (url?: string) => (!url ? undefined : /^https?:\/\//.test(url) ? url : `${base}${url.replace(/^\//, '')}`);
@@ -58,7 +58,7 @@ const statusLabel = status === 'in-progress' ? 'In progress' : status === 'plann
 
     {
       cover && (
-        <figure class="cover">
+        <figure class:list={['cover', `cover--${coverFit}`]} style={coverBg ? `background:${coverBg}` : undefined}>
           <Image src={cover} alt={coverAlt ?? title} widths={[800, 1200, 1800]} sizes="(max-width: 1120px) 100vw, 1120px" />
         </figure>
       )
@@ -121,8 +121,18 @@ const statusLabel = status === 'in-progress' ? 'In progress' : status === 'plann
   }
   .cover {
     margin: 0 0 56px;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
+  }
+  .cover :global(img) {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: cover;
+  }
+  .cover--contain :global(img) {
+    object-fit: contain;
+    padding: 24px;
   }
 </style>

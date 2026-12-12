@@ -20,6 +20,11 @@ const projects = defineCollection({
       // Optional cover image, path relative to the Markdown file.
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      // "cover" crops the image to fill the card; "contain" shows the whole image
+      // (best for CAD renders and drawings on a plain background).
+      coverFit: z.enum(['cover', 'contain']).default('cover'),
+      // Background behind a "contain" image, e.g. "#e4e4e4" to match a SolidWorks render.
+      coverBg: z.string().optional(),
       links: z
         .object({
           github: z.string().url().optional(),

@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { project, index } = Astro.props;
-const { title, summary, tags, cover, coverAlt, tier, status, date } = project.data;
+const { title, summary, tags, cover, coverAlt, coverFit, coverBg, tier, status, date } = project.data;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const href = `${base}projects/${project.id}/`;
 const num = String(index + 1).padStart(2, '0');
@@ -18,7 +18,7 @@ const statusLabel = status === 'in-progress' ? 'In progress' : status === 'plann
 <a href={href} class:list={['card', `card--${tier}`]}>
   {
     tier !== 'brief' && (
-      <div class="media">
+      <div class:list={['media', `media--${coverFit}`]} style={coverBg ? `background:${coverBg}` : undefined}>
         {cover ? (
           <Image src={cover} alt={coverAlt ?? title} widths={[480, 800, 1200]} sizes="(max-width: 720px) 100vw, 50vw" />
         ) : (
@@ -79,6 +79,10 @@ const statusLabel = status === 'in-progress' ? 'In progress' : status === 'plann
     height: 100%;
     object-fit: cover;
     transition: transform 0.5s var(--ease);
+  }
+  .media--contain :global(img) {
+    object-fit: contain;
+    padding: 12px;
   }
   .card:hover .media :global(img) {
     transform: scale(1.02);
